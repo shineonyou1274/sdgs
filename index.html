@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SDGs 카드 세트</title>
+<style>
+:root{--dark:#1C1710;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Apple SD Gothic Neo","Nanum Gothic","맑은 고딕",sans-serif;background:#F5F2EC;color:var(--dark);}
+
+/* ── Controls ── */
+.controls{
+  background:#1C1710;padding:14px 20px;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+}
+.ctrl-title{color:#F5EDD8;font-size:14px;font-weight:600;flex:1;min-width:160px;}
+.ctrl-group{display:flex;gap:6px;flex-wrap:wrap;}
+.cbtn{
+  font-size:12px;font-weight:600;padding:5px 12px;border-radius:6px;
+  border:1.5px solid rgba(255,255,255,.25);background:transparent;
+  color:#C0B49A;cursor:pointer;font-family:inherit;transition:all .12s;
+}
+.cbtn:hover,.cbtn.active{background:rgba(255,255,255,.12);color:#F5EDD8;border-color:rgba(255,255,255,.5);}
+.cbtn.print{background:#F5EDD8;color:#1C1710;border-color:#F5EDD8;}
+.cbtn.print:hover{background:#fff;}
+
+/* ── Grid ── */
+.grid{display:grid;gap:12px;padding:20px;max-width:1000px;margin:0 auto;}
+.grid.g3{grid-template-columns:repeat(3,1fr);}
+.grid.g4{grid-template-columns:repeat(4,1fr);}
+.grid.g5{grid-template-columns:repeat(5,1fr);}
+.grid.g6{grid-template-columns:repeat(6,1fr);}
+@media(max-width:700px){.grid{grid-template-columns:repeat(3,1fr)!important;}}
+@media(max-width:440px){.grid{grid-template-columns:repeat(2,1fr)!important;}}
+
+/* ── Card ── */
+.card{
+  border-radius:12px;overflow:hidden;cursor:pointer;
+  transition:transform .12s,box-shadow .12s;
+  aspect-ratio:3/4;display:flex;flex-direction:column;
+  position:relative;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.18);}
+.card.flipped .front{display:none;}
+.card.flipped .back{display:flex;}
+
+.front,.back{
+  width:100%;height:100%;display:flex;flex-direction:column;
+}
+.back{display:none;background:#1C1710;color:#F5EDD8;padding:12px;justify-content:space-between;}
+
+/* Front layout */
+.card-top{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:10px 8px 6px;
+}
+.card-num{
+  font-size:11px;font-weight:700;letter-spacing:.12em;
+  opacity:.7;margin-bottom:6px;
+}
+.card-icon{
+  width:56px;height:56px;margin-bottom:8px;
+  display:flex;align-items:center;justify-content:center;
+}
+.card-icon svg{width:100%;height:100%;}
+.card-name{
+  font-size:13px;font-weight:700;text-align:center;
+  line-height:1.35;color:#fff;
+}
+.card-bottom{
+  padding:6px 8px 8px;text-align:center;
+}
+.card-sub{font-size:10px;color:rgba(255,255,255,.75);line-height:1.4;}
+
+/* Back layout */
+.back-num{font-size:11px;font-weight:700;letter-spacing:.1em;color:rgba(255,255,255,.5);margin-bottom:4px;}
+.back-name{font-size:14px;font-weight:700;color:#F5EDD8;margin-bottom:10px;line-height:1.3;}
+.back-what{font-size:12px;color:#C0B49A;line-height:1.6;margin-bottom:10px;flex:1;}
+.back-question{
+  background:rgba(255,255,255,.08);border-radius:7px;
+  padding:8px 10px;font-size:11px;color:#E0D8C8;line-height:1.55;
+}
+.back-q-label{font-size:10px;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.08em;margin-bottom:4px;}
+
+/* ── Single full card (view=single) ── */
+.single-wrap{display:flex;flex-direction:column;gap:10px;align-items:center;padding:20px;}
+.single-card{width:280px;height:380px;border-radius:16px;overflow:hidden;cursor:pointer;}
+.single-nav{display:flex;gap:10px;margin-top:4px;}
+.single-nav button{
+  padding:8px 20px;border-radius:8px;border:1.5px solid rgba(0,0,0,.15);
+  font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;
+  background:#fff;color:#1C1710;
+}
+.single-nav button:hover{background:#F0EAE0;}
+
+/* ── Print styles ── */
+@media print{
+  .controls{display:none!important;}
+  body{background:#fff;}
+  .grid{padding:0;gap:8px;max-width:none;
+    grid-template-columns:repeat(4,1fr)!important;}
+  .card{
+    aspect-ratio:3/4;break-inside:avoid;
+    transform:none!important;box-shadow:none!important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .front,.back{
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .card.flipped .front{display:flex;}
+  .card.flipped .back{display:none;}
+  .single-nav{display:none;}
+}
+* {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="ctrl-title">SDGs 카드 세트</div>
+  <div class="ctrl-group">
+    <button class="cbtn active" id="v-grid" onclick="setView('grid')">모둠 보기</button>
+    <button class="cbtn" id="v-single" onclick="setView('single')">한 장씩</button>
+  </div>
+  <div class="ctrl-group">
+    <button class="cbtn active" id="c-4" onclick="setCols(4)">4열</button>
+    <button class="cbtn" id="c-5" onclick="setCols(5)">5열</button>
+    <button class="cbtn" id="c-6" onclick="setCols(6)">6열</button>
+  </div>
+  <button class="cbtn" onclick="flipAll()">뒤집기 토글</button>
+  <button class="cbtn print" onclick="window.print()">인쇄 / PDF</button>
+</div>
+
+<div id="main"></div>
+
+<script>
+const SDGS = [
+  {
+    n:1, name:"빈곤 종식", c:"#E5243B",
+    sub:"No Poverty",
+    what:"전 세계 모든 곳에서 모든 형태의 빈곤을 종식시킨다.",
+    q:"우리 주변에서 경제적 어려움 때문에 기회를 얻지 못하는 사람은 누구인가요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><circle cx="30" cy="20" r="10" fill="rgba(255,255,255,.25)"/><path d="M30 32C19 32 11 38 11 46h38c0-8-8-14-19-14z" fill="rgba(255,255,255,.25)"/><path d="M22 46v-6M30 46v-8M38 46v-6" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>`
+  },
+  {
+    n:2, name:"기아 해결", c:"#DDA63A",
+    sub:"Zero Hunger",
+    what:"기아를 종식하고 식량 안보를 달성하며 지속가능한 농업을 증진한다.",
+    q:"음식이 버려지는 것을 볼 때 어떤 기분인가요? 그게 어떤 문제와 연결될까요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><path d="M15 44 C15 30 25 18 30 18 C35 18 45 30 45 44" stroke="white" stroke-width="2.5" fill="rgba(255,255,255,.2)" stroke-linejoin="round"/><path d="M22 32 Q30 24 38 32" stroke="white" stroke-width="2" fill="none"/><circle cx="30" cy="44" r="3" fill="white"/></svg>`
+  },
+  {
+    n:3, name:"건강·웰빙", c:"#4C9F38",
+    sub:"Good Health",
+    what:"모든 연령층의 모든 사람이 건강하고 행복한 삶을 살 수 있도록 한다.",
+    q:"돈이 있어야만 건강한 삶을 살 수 있는 상황이 있나요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><path d="M30 48 C30 48 12 36 12 24 C12 17 17 12 24 14 C27 15 29 17 30 20 C31 17 33 15 36 14 C43 12 48 17 48 24 C48 36 30 48 30 48Z" fill="rgba(255,255,255,.3)" stroke="white" stroke-width="2"/></svg>`
+  },
+  {
+    n:4, name:"양질의 교육", c:"#C5192D",
+    sub:"Quality Education",
+    what:"모든 사람에게 포용적이고 공평한 양질의 교육을 보장하고 평생학습 기회를 증진한다.",
+    q:"좋은 교육을 받을 기회가 모든 사람에게 공평하게 주어지고 있나요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><rect x="12" y="22" width="36" height="24" rx="3" fill="rgba(255,255,255,.2)" stroke="white" stroke-width="2"/><path d="M12 30 L30 14 L48 30" stroke="white" stroke-width="2" fill="none" stroke-linejoin="round"/><rect x="24" y="34" width="12" height="12" rx="1" fill="rgba(255,255,255,.3)"/></svg>`
+  },
+  {
+    n:5, name:"성평등", c:"#FF3A21",
+    sub:"Gender Equality",
+    what:"성평등을 달성하고 모든 여성과 여아를 역량 강화한다.",
+    q:"성별 때문에 다른 대우를 받는 상황을 경험하거나 본 적 있나요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><circle cx="30" cy="26" r="12" stroke="white" stroke-width="2.5" fill="rgba(255,255,255,.2)"/><path d="M30 38 L30 50" stroke="white" stroke-width="2.5" stroke-linecap="round"/><path d="M22 44 L38 44" stroke="white" stroke-width="2.5" stroke-linecap="round"/><path d="M42 14 L50 14 M50 14 L50 22 M50 14 L42 22" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>`
+  },
+  {
+    n:6, name:"물·위생", c:"#26BDE2",
+    sub:"Clean Water",
+    what:"모든 사람을 위한 물과 위생의 이용가능성과 지속가능한 관리를 보장한다.",
+    q:"물 한 병이 생산되어 우리 손에 오기까지 어떤 과정을 거칠까요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><path d="M30 10 C30 10 14 28 14 38 C14 47 21 54 30 54 C39 54 46 47 46 38 C46 28 30 10 30 10Z" fill="rgba(255,255,255,.25)" stroke="white" stroke-width="2"/><path d="M22 40 Q26 34 34 38" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    n:7, name:"깨끗한 에너지", c:"#FCC30B",
+    sub:"Clean Energy",
+    what:"모든 사람에게 적정하고 신뢰할 수 있으며 지속가능한 현대적 에너지를 보장한다.",
+    q:"에어컨을 켤 때와 끌 때, 각각 어떤 것을 얻고 무엇을 포기하는 건가요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><path d="M32 10 L20 32 H30 L28 50 L40 28 H30 Z" fill="rgba(255,255,255,.35)" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>`
+  },
+  {
+    n:8, name:"일자리·경제성장", c:"#A21942",
+    sub:"Decent Work",
+    what:"지속적이고 포용적인 경제성장, 완전하고 생산적인 고용과 양질의 일자리를 증진한다.",
+    q:"1,900원 티셔츠를 만든 사람은 얼마를 받았을까요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><rect x="14" y="30" width="8" height="18" rx="2" fill="rgba(255,255,255,.3)"/><rect x="26" y="22" width="8" height="26" rx="2" fill="rgba(255,255,255,.3)"/><rect x="38" y="14" width="8" height="34" rx="2" fill="rgba(255,255,255,.3)"/><path d="M16 28 L28 20 L40 12" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>`
+  },
+  {
+    n:9, name:"산업·혁신·인프라", c:"#FD6925",
+    sub:"Industry & Innovation",
+    what:"회복력 있는 인프라를 구축하고 포용적이고 지속가능한 산업화를 증진한다.",
+    q:"새로운 기술이 어떤 문제는 해결하지만 어떤 문제는 새로 만들기도 하나요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><rect x="10" y="36" width="40" height="10" rx="3" fill="rgba(255,255,255,.25)" stroke="white" stroke-width="1.5"/><path d="M18 36 L18 20 M30 36 L30 16 M42 36 L42 22" stroke="white" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="18" r="4" fill="rgba(255,255,255,.4)"/><circle cx="30" cy="14" r="4" fill="rgba(255,255,255,.4)"/><circle cx="42" cy="20" r="4" fill="rgba(255,255,255,.4)"/></svg>`
+  },
+  {
+    n:10, name:"불평등 완화", c:"#DD1367",
+    sub:"Reduced Inequalities",
+    what:"국가 내 및 국가 간 불평등을 줄인다.",
+    q:"같은 도구를 모두에게 나눠줬는데 결과가 불평등하다면, 왜일까요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><circle cx="20" cy="26" r="7" fill="rgba(255,255,255,.3)" stroke="white" stroke-width="2"/><circle cx="40" cy="26" r="7" fill="rgba(255,255,255,.15)" stroke="white" stroke-width="2"/><path d="M20 36 C20 36 12 42 12 48 H28 C28 42 20 36 20 36Z" fill="rgba(255,255,255,.3)"/><path d="M40 36 C40 36 32 42 32 48 H48 C48 42 40 36 40 36Z" fill="rgba(255,255,255,.15)"/><path d="M27 26 L33 26" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>`
+  },
+  {
+    n:11, name:"지속가능 도시", c:"#FD9D24",
+    sub:"Sustainable Cities",
+    what:"도시와 인간 거주지를 포용적이고 안전하며 회복력 있고 지속가능하게 만든다.",
+    q:"우리 동네에서 가장 불편한 것은 무엇이고, 누가 그것을 결정하나요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><rect x="10" y="30" width="12" height="18" rx="1" fill="rgba(255,255,255,.25)" stroke="white" stroke-width="1.5"/><rect x="24" y="20" width="12" height="28" rx="1" fill="rgba(255,255,255,.35)" stroke="white" stroke-width="1.5"/><rect x="38" y="26" width="12" height="22" rx="1" fill="rgba(255,255,255,.2)" stroke="white" stroke-width="1.5"/><path d="M8 48 L52 48" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>`
+  },
+  {
+    n:12, name:"책임 있는 소비", c:"#BF8B2E",
+    sub:"Responsible Consumption",
+    what:"지속가능한 소비와 생산 양식을 보장한다.",
+    q:"오늘 내가 버린 것들은 어디로 갔을까요? 누군가의 일상이 됐을까요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><path d="M20 16 L16 48 H44 L40 16Z" fill="rgba(255,255,255,.2)" stroke="white" stroke-width="2"/><path d="M24 16 C24 12 28 10 30 10 C32 10 36 12 36 16" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M22 26 L38 26 M21 34 L39 34" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`
+  },
+  {
+    n:13, name:"기후행동", c:"#3F7E44",
+    sub:"Climate Action",
+    what:"기후변화와 그 영향에 맞서기 위한 긴급 행동을 취한다.",
+    q:"기후 위기를 일으킨 나라와 피해를 받는 나라가 다르다면, 책임은 어디에 있나요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><path d="M30 12 L34 24 H46 L36 32 L40 44 L30 36 L20 44 L24 32 L14 24 H26 Z" fill="rgba(255,255,255,.3)" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>`
+  },
+  {
+    n:14, name:"해양 생태계", c:"#0A97D9",
+    sub:"Life Below Water",
+    what:"지속가능발전을 위해 바다, 해양 및 해양자원을 보전하고 지속가능하게 이용한다.",
+    q:"우리가 버린 플라스틱이 바다에 도달하기까지 어떤 경로를 거칠까요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><path d="M10 34 Q20 26 30 34 Q40 42 50 34" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M10 42 Q20 34 30 42 Q40 50 50 42" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/><path d="M28 20 C28 14 36 12 36 20 C36 24 30 26 28 30 L26 26 C24 22 28 20 28 20Z" fill="rgba(255,255,255,.3)" stroke="white" stroke-width="1.5"/></svg>`
+  },
+  {
+    n:15, name:"육상 생태계", c:"#56C02B",
+    sub:"Life on Land",
+    what:"육상 생태계를 보호·복원하고, 지속가능하게 이용하며 생물다양성 손실을 막는다.",
+    q:"숲이 사라지면 그 숲에 살던 생물들은 어디로 가나요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><path d="M30 10 L18 30 H24 L16 46 H30 V46 H44 L36 30 H42 Z" fill="rgba(255,255,255,.3)" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>`
+  },
+  {
+    n:16, name:"평화·정의·제도", c:"#00689D",
+    sub:"Peace & Justice",
+    what:"지속가능발전을 위한 평화롭고 포용적인 사회를 증진하고 모두를 위한 정의를 보장한다.",
+    q:"법을 지키는 것과 옳은 일을 하는 것이 충돌할 때, 어떻게 해야 할까요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><path d="M30 12 L30 48" stroke="white" stroke-width="2.5" stroke-linecap="round"/><path d="M18 16 L30 12 L42 16" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M18 16 L18 36 C18 36 24 40 30 36 C36 40 42 36 42 36 L42 16" stroke="white" stroke-width="2" fill="rgba(255,255,255,.15)" stroke-linejoin="round"/></svg>`
+  },
+  {
+    n:17, name:"파트너십", c:"#19486A",
+    sub:"Partnerships",
+    what:"이행수단을 강화하고 지속가능발전을 위한 글로벌 파트너십을 활성화한다.",
+    q:"한 나라가 혼자 해결할 수 없는 문제를 함께 해결하려면 무엇이 필요할까요?",
+    icon:`<svg viewBox="0 0 60 60" fill="none"><circle cx="18" cy="20" r="7" fill="rgba(255,255,255,.25)" stroke="white" stroke-width="2"/><circle cx="42" cy="20" r="7" fill="rgba(255,255,255,.25)" stroke="white" stroke-width="2"/><circle cx="30" cy="40" r="7" fill="rgba(255,255,255,.25)" stroke="white" stroke-width="2"/><path d="M24 22 L36 22 M21 26 L26 35 M39 26 L34 35" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>`
+  }
+];
+
+let view = 'grid', cols = 4, singleIdx = 0, allFlipped = false;
+
+function cardHTML(sdg, flipped=false) {
+  return `<div class="card${flipped?' flipped':''}" onclick="flipCard(this)">
+    <div class="front" style="background:${sdg.c}">
+      <div class="card-top">
+        <div class="card-num" style="color:rgba(255,255,255,.7)">SDG ${sdg.n}</div>
+        <div class="card-icon">${sdg.icon}</div>
+        <div class="card-name">${sdg.name}</div>
+      </div>
+      <div class="card-bottom">
+        <div class="card-sub">${sdg.sub}</div>
+      </div>
+    </div>
+    <div class="back">
+      <div>
+        <div class="back-num">SDG ${sdg.n}</div>
+        <div class="back-name">${sdg.name}</div>
+        <div class="back-what">${sdg.what}</div>
+      </div>
+      <div class="back-question">
+        <div class="back-q-label">생각해볼 질문</div>
+        ${sdg.q}
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const main = document.getElementById('main');
+  if (view === 'grid') {
+    main.innerHTML = `<div class="grid g${cols}">${SDGS.map(s => cardHTML(s, allFlipped)).join('')}</div>`;
+  } else {
+    const sdg = SDGS[singleIdx];
+    main.innerHTML = `<div class="single-wrap">
+      <div class="single-card" onclick="flipCard(this)">${cardHTML(sdg).replace('class="card"','').replace('</div>','').slice(0,-6)}</div>
+      <div class="single-nav">
+        <button onclick="prevCard()">← 이전</button>
+        <button onclick="nextCard()">다음 →</button>
+      </div>
+      <div style="font-size:12px;color:#888;margin-top:4px;">
+        ${singleIdx+1} / ${SDGS.length}
+      </div>
+    </div>`;
+    // 단일 카드 리렌더
+    main.querySelector('.single-wrap').innerHTML = `
+      <div class="single-card" onclick="this.classList.toggle('flipped')" style="background:${sdg.c};border-radius:16px;overflow:hidden;cursor:pointer;width:280px;height:380px;display:flex;flex-direction:column;">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 12px 8px;">
+          <div style="font-size:12px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.7);margin-bottom:8px;">SDG ${sdg.n}</div>
+          <div style="width:72px;height:72px;margin-bottom:10px;">${sdg.icon}</div>
+          <div style="font-size:16px;font-weight:700;text-align:center;color:#fff;line-height:1.35;">${sdg.name}</div>
+        </div>
+        <div style="padding:8px 12px 12px;text-align:center;">
+          <div style="font-size:11px;color:rgba(255,255,255,.7);">${sdg.sub}</div>
+        </div>
+      </div>
+      <div style="background:#1C1710;border-radius:12px;padding:16px;width:280px;margin-top:4px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:3px;">SDG ${sdg.n}</div>
+        <div style="font-size:14px;font-weight:700;color:#F5EDD8;margin-bottom:8px;">${sdg.name}</div>
+        <div style="font-size:12px;color:#C0B49A;line-height:1.65;margin-bottom:10px;">${sdg.what}</div>
+        <div style="background:rgba(255,255,255,.07);border-radius:8px;padding:10px 12px;">
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.35);letter-spacing:.08em;margin-bottom:4px;">생각해볼 질문</div>
+          <div style="font-size:12px;color:#E0D8C8;line-height:1.6;">${sdg.q}</div>
+        </div>
+      </div>
+      <div class="single-nav">
+        <button onclick="prevCard()">← 이전</button>
+        <button onclick="nextCard()">다음 →</button>
+      </div>
+      <div style="font-size:12px;color:#888;margin-top:2px;">${singleIdx+1} / ${SDGS.length}</div>
+    `;
+  }
+}
+
+function flipCard(el) {
+  el.classList.toggle('flipped');
+}
+
+function setView(v) {
+  view = v;
+  document.getElementById('v-grid').classList.toggle('active', v==='grid');
+  document.getElementById('v-single').classList.toggle('active', v==='single');
+  render();
+}
+
+function setCols(n) {
+  cols = n;
+  [3,4,5,6].forEach(c => {
+    const b = document.getElementById('c-'+c);
+    if (b) b.classList.toggle('active', c===n);
+  });
+  if (view === 'grid') render();
+}
+
+function flipAll() {
+  allFlipped = !allFlipped;
+  if (view === 'grid') render();
+}
+
+function prevCard() {
+  singleIdx = (singleIdx - 1 + SDGS.length) % SDGS.length;
+  render();
+}
+
+function nextCard() {
+  singleIdx = (singleIdx + 1) % SDGS.length;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
